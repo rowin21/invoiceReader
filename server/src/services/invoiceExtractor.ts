@@ -1,0 +1,59 @@
+import { z } from 'zod';
+import { Invoice } from '@shared/invoiceSchema';
+import { AIProviderFactory } from './AIProviderFactory';
+import { processFile } from './fileProcessor';
+
+const InvoiceZodSchema = z.object({
+  invoice_number: z.string().nullable().default(null),
+  invoice_date: z.string().nullable().default(null),
+  due_date: z.string().nullable().default(null),
+  currency: z.string().nullable().default(null),
+  job_number: z.string().nullable().default(null),
+  project_name: z.string().nullable().default(null),
+  project_address: z.string().nullable().default(null),
+  check_number: z.string().nullable().default(null),
+  vendor: z.object({
+    name: z.string().nullable().default(null),
+    address: z.string().nullable().default(null),
+    email: z.string().nullable().default(null),
+    phone: z.string().nullable().default(null),
+    tax_id: z.string().nullable().default(null),
+  }).default({}),
+  customer: z.object({
+    name: z.string().nullable().default(null),
+    address: z.string().nullable().default(null),
+    email: z.string().nullable().default(null),
+    phone: z.string().nullable().default(null),
+  }).default({}),
+  line_items: z.array(z.object({
+    description: z.string().default(''),
+    quantity: z.number().nullable().default(null),
+    unit: z.string().nullable().default(null),
+    unit_price: z.number().nullable().default(null),
+    total: z.number().nullable().default(null),
+  })).default([]),
+  subtotal: z.number().nullable().default(null),
+  tax_amount: z.number().nullable().default(null),
+  tax_rate: z.number().nullable().default(null),
+  discount: z.number().nullable().default(null),
+  total_amount: z.number().nullable().default(null),
+  payment_terms: z.string().nullable().default(null),
+  notes: z.string().nullable().default(null),
+  file_type: z.string().nullable().default(null),
+  confidence_score: z.number().nullable().default(null),
+});
+
+export async function extractInvoiceData(
+  buffer: Buffer,
+  mimeType: string,
+  fileType: string
+): Promise<Invoice> {
+  const fileContent = await processFile(buffer, mimeType);
+  const provider = AIProviderFactory.getProvider();
+  
+  const rawData = await provider.extractInvoice(fileContent.base64, mimeType, fileType);
+  
+  // Validate and clean data
+  const validatedData = InvoiceZodSchema.parse(rawData);
+  return validatedData as Invoice;
+}

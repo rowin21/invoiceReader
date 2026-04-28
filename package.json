@@ -1,0 +1,20 @@
+{
+  "name": "invoice-reader",
+  "version": "1.0.0",
+  "description": "Monolithic Invoice Reader app",
+  "private": true,
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm run dev",
+    "install:all": "npm install --legacy-peer-deps && cd server && npm install && cd ../client && npm install --legacy-peer-deps",
+    "build": "cd client && npm run build && cd ../server && npm run build"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
