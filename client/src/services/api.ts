@@ -3,10 +3,11 @@ import { ApiResponse } from '../types/invoice';
 
 const API_BASE_URL = '/api'; // Proxy is configured in vite.config.ts
 
-export const uploadInvoice = async (file: File, fileType: string): Promise<ApiResponse> => {
+export const uploadInvoice = async (file: File, fileType: string, provider: string): Promise<ApiResponse> => {
   const formData = new FormData();
-  formData.append('file', file); // Field name should be 'file' as per server/src/routes/invoiceRoutes.ts
+  formData.append('file', file); 
   formData.append('fileType', fileType);
+  formData.append('provider', provider);
 
   try {
     const response = await axios.post<ApiResponse>(`${API_BASE_URL}/extract-invoice`, formData, {

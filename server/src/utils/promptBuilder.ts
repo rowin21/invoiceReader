@@ -14,14 +14,14 @@ export const buildPrompt = (fileType: string): string => {
       "project_address": string,
       "check_number": string,
       "vendor": { 
-        "name": string, 
+        "name": string (The entity SENDING the bill. Look for "From", "Remit To", or "Received From"), 
         "address": string, 
         "email": string, 
         "phone": string, 
         "tax_id": string 
       },
       "customer": { 
-        "name": string, 
+        "name": string (The entity PAYING the bill. Look for "Bill To", "Sold To", or "Client"), 
         "address": string, 
         "email": string, 
         "phone": string 
@@ -45,9 +45,13 @@ export const buildPrompt = (fileType: string): string => {
     }
     
     SPECIAL INSTRUCTIONS:
-    - job_number: Look for project-specific IDs or job references.
-    - project_name & project_address: Look for "Ship To" or project location details.
-    - check_number: Capture any reference to a payment check number if present.
+    - currency: Extract the currency symbol (e.g. $, £, €) exactly as it appears on the invoice. Prefer symbols over ISO codes (USD, EUR) if the symbol is visible.
+    - invoice_number: The primary identification number for the invoice itself. Look for labels like "Invoice #", "Inv No", or "Bill No". Only remove leading special characters like "##", "#", or "-" if they appear at the very start. DO NOT remove internal characters or prefixes that are part of the ID (e.g. keep "L-101" exactly as is).
+    - job_number: A reference number for the specific work or project, separate from the invoice number. Look for "Job #", "Project #", "Work Order", or "WO #". If a number is clearly a project reference, put it here, not in invoice_number.
+    - project_name & project_address: LEAVE AS NULL if there is no separate "Ship To" or "Project" section. DO NOT COPY CUSTOMER DATA HERE.
+    - vendor vs customer: The Vendor is the one charging money (look for "Received From", "Remit To", or big company logos). The Customer is the one being billed (look for "Bill To", "Sold To", or "Client").
+    - line_items: Extract only the actual data rows. NEVER include header rows, subheader rows, or generic labels like "Col1", "Col2", "Description", "Total", etc., as items in the array.
+    - Table Headers: When processing data from Excel or tables, completely ignore generic headers like "Col1", "Col2", "Column 1", etc. Do not treat them as data.
     - line_items[].unit: Extract units like EA, LBS, HOURS, etc.
     - Format all numbers as plain numbers, no currency symbols or commas in the JSON values.
     - Return ONLY the JSON object. No other text.

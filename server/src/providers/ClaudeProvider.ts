@@ -12,7 +12,10 @@ export class ClaudeProvider extends BaseAIProvider {
     if (!aiConfig.claudeKey) {
       throw new Error('CLAUDE_API_KEY is not defined');
     }
-    this.anthropic = new Anthropic({ apiKey: aiConfig.claudeKey });
+    this.anthropic = new Anthropic({ 
+      apiKey: aiConfig.claudeKey,
+      defaultHeaders: { 'anthropic-beta': 'pdfs-2024-09-25' }
+    });
   }
 
   async extractInvoice(
@@ -23,26 +26,52 @@ export class ClaudeProvider extends BaseAIProvider {
     try {
       const prompt = buildPrompt(fileType);
       
+      console.log('--- Claude Request Diagnostic ---');
+      console.log(`Target Model: ${aiConfig.claudeModel}`);
+      console.log(`Mime Type: ${mimeType}`);
+      console.log(`File Type: ${fileType}`);
+      console.log('---------------------------------');
+
+      const isPdf = mimeType === 'application/pdf';
+      const isText = mimeType === 'text/plain';
+      
+      let content: any[] = [];
+
+      if (isText) {
+        // For Excel/Word (converted to text), include data in the prompt
+        const textData = Buffer.from(base64, 'base64').toString('utf-8');
+        content = [
+          {
+            type: 'text',
+            text: `${prompt}\n\nEXTRACTED DATA FROM ${fileType.toUpperCase()} FILE:\n${textData}`,
+          },
+        ];
+      } else {
+        // For Images and PDFs
+        content = [
+          {
+            type: isPdf ? 'document' : 'image',
+            source: {
+              type: 'base64',
+              media_type: mimeType as any,
+              data: base64,
+            },
+          } as any,
+          {
+            type: 'text',
+            text: prompt,
+          },
+        ];
+      }
+
       const message = await this.anthropic.messages.create({
         model: aiConfig.claudeModel as any,
         max_tokens: 4096,
+        system: "You are a precise data extraction tool. CRITICAL RULE: If 'project_name' or 'project_address' are not explicitly stated as a separate 'Ship To' or 'Job Site', you MUST return null for those fields. NEVER, under any circumstances, copy the Customer name or address into the Project fields. Accuracy is more important than completeness.",
         messages: [
           {
             role: 'user',
-            content: [
-              {
-                type: 'image',
-                source: {
-                  type: 'base64',
-                  media_type: mimeType as any,
-                  data: base64,
-                },
-              },
-              {
-                type: 'text',
-                text: prompt,
-              },
-            ],
+            content: content,
           },
         ],
       });

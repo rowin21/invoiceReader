@@ -46,12 +46,13 @@ const InvoiceZodSchema = z.object({
 export async function extractInvoiceData(
   buffer: Buffer,
   mimeType: string,
-  fileType: string
+  fileType: string,
+  providerName?: string
 ): Promise<Invoice> {
   const fileContent = await processFile(buffer, mimeType);
-  const provider = AIProviderFactory.getProvider();
+  const provider = AIProviderFactory.getProvider(providerName);
   
-  const rawData = await provider.extractInvoice(fileContent.base64, mimeType, fileType);
+  const rawData = await provider.extractInvoice(fileContent.base64, fileContent.mimeType, fileType);
   
   // Validate and clean data
   const validatedData = InvoiceZodSchema.parse(rawData);

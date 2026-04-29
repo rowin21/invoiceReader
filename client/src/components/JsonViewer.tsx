@@ -85,6 +85,8 @@ const JsonViewer: React.FC<Props> = ({ data, provider }) => {
                 
                 <tr><td>customer_name</td><td>{data.customer?.name || 'N/A'}</td></tr>
                 <tr><td>customer_address</td><td>{data.customer?.address || 'N/A'}</td></tr>
+                <tr><td>customer_email</td><td>{data.customer?.email || 'N/A'}</td></tr>
+                <tr><td>customer_phone</td><td>{data.customer?.phone || 'N/A'}</td></tr>
                 
                 <tr><td>subtotal</td><td>{formatCurrency(data.subtotal)}</td></tr>
                 <tr><td>tax_rate</td><td>{data.tax_rate ? (data.tax_rate < 1 ? `${(data.tax_rate * 100).toFixed(1)}%` : `${data.tax_rate}%`) : 'N/A'}</td></tr>
@@ -97,11 +99,11 @@ const JsonViewer: React.FC<Props> = ({ data, provider }) => {
               <table>
                 <thead>
                   <tr className="col-header">
-                    <th>Col1</th>
+                    {/* <th>Col1</th>
                     <th>Col2</th>
                     <th>Col3</th>
                     <th>Col4</th>
-                    <th>Col5</th>
+                    <th>Col5</th> */}
                   </tr>
                   <tr>
                     <th>description</th>

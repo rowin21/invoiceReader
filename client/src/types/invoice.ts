@@ -3,6 +3,10 @@ export interface Invoice {
   invoice_date: string | null;
   due_date: string | null;
   currency: string | null;
+  job_number: string | null;
+  project_name: string | null;
+  project_address: string | null;
+  check_number: string | null;
   vendor: {
     name: string | null;
     address: string | null;
@@ -17,8 +21,9 @@ export interface Invoice {
     phone: string | null;
   };
   line_items: Array<{
-    description: string | null;
+    description: string;
     quantity: number | null;
+    unit: string | null;
     unit_price: number | null;
     total: number | null;
   }>;

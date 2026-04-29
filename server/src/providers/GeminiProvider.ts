@@ -26,8 +26,13 @@ export class GeminiProvider extends BaseAIProvider {
     for (let attempt = 1; attempt <= maxRetries; attempt++) {
       try {
         const model = this.genAI.getGenerativeModel(
-          { model: aiConfig.geminiModel },
-          { apiVersion: 'v1' }
+          { 
+            model: aiConfig.geminiModel,
+            generationConfig: {
+              responseMimeType: 'application/json',
+            }
+          },
+          { apiVersion: 'v1beta' }
         );
         const prompt = buildPrompt(fileType);
 

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import FileTypeSelector, { FileType } from './components/FileTypeSelector';
 import FileUploader from './components/FileUploader';
+import ProviderSelector from './components/ProviderSelector';
 import StatusBadge, { Status } from './components/StatusBadge';
 import JsonViewer from './components/JsonViewer';
 import { uploadInvoice } from './services/api';
@@ -9,9 +10,10 @@ import './index.css';
 
 function App() {
   const [fileType, setFileType] = useState<FileType>('pdf');
+  const [selectedProvider, setSelectedProvider] = useState<string>('gemini');
   const [file, setFile] = useState<File | null>(null);
   const [data, setData] = useState<Invoice | null>(null);
-  const [provider, setProvider] = useState<string>('');
+  const [providerUsed, setProviderUsed] = useState<string>('');
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string>('');
 
@@ -23,11 +25,11 @@ function App() {
     setData(null);
 
     try {
-      const result = await uploadInvoice(file, fileType);
+      const result = await uploadInvoice(file, fileType, selectedProvider);
       
       if (result.success) {
         setData(result.data);
-        setProvider(result.provider);
+        setProviderUsed(result.provider);
         setStatus('success');
       } else {
         setStatus('error');
@@ -47,6 +49,11 @@ function App() {
       </header>
 
       <main>
+        <ProviderSelector 
+          selectedProvider={selectedProvider}
+          onSelect={setSelectedProvider}
+        />
+
         <FileTypeSelector 
           selectedType={fileType} 
           onSelect={(type) => {
@@ -79,7 +86,7 @@ function App() {
         {data && (
           <JsonViewer 
             data={data} 
-            provider={provider} 
+            provider={providerUsed} 
           />
         )}
       </main>

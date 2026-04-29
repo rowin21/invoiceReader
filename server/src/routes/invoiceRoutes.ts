@@ -14,13 +14,15 @@ router.post(
         return res.status(400).json({ success: false, error: 'No file uploaded' });
       }
 
-      const fileType = req.body.fileType || 'pdf'; // Default to pdf if not provided
-      const data = await extractInvoiceData(req.file.buffer, req.file.mimetype, fileType);
+      const fileType = req.body.fileType || 'pdf'; 
+      const requestedProvider = req.body.provider;
+      
+      const data = await extractInvoiceData(req.file.buffer, req.file.mimetype, fileType, requestedProvider);
 
       res.json({
         success: true,
         data: data,
-        provider: aiConfig.provider,
+        provider: requestedProvider || aiConfig.provider,
       });
     } catch (error) {
       next(error);

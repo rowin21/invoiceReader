@@ -5,8 +5,8 @@ import { ClaudeProvider } from '../providers/ClaudeProvider';
 import { OpenAIProvider } from '../providers/OpenAIProvider';
 
 export class AIProviderFactory {
-  static getProvider(): BaseAIProvider {
-    const provider = aiConfig.provider.toLowerCase();
+  static getProvider(requestedProvider?: string): BaseAIProvider {
+    const provider = (requestedProvider || aiConfig.provider).toLowerCase();
 
     switch (provider) {
       case 'gemini':
