@@ -7,9 +7,15 @@ export abstract class BaseAIProvider {
     fileType: string
   ): Promise<Invoice>;
 
-  protected cleanJsonResponse(response: string): string {
-    // Remove markdown code blocks if present
-    let cleaned = response.replace(/```json/g, '').replace(/```/g, '').trim();
-    return cleaned;
+  protected parseJSONResponse(response: string): Invoice {
+    try {
+      // Remove markdown code blocks if present
+      const cleaned = response.replace(/```json/g, '').replace(/```/g, '').trim();
+      return JSON.parse(cleaned) as Invoice;
+    } catch (error) {
+      console.error('JSON Parsing Error:', error);
+      console.log('Original Response:', response);
+      throw new Error('Failed to parse AI response as valid JSON');
+    }
   }
 }

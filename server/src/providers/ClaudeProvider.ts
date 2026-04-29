@@ -77,8 +77,7 @@ export class ClaudeProvider extends BaseAIProvider {
       });
 
       const text = (message.content[0] as any).text;
-      const cleanedJson = this.cleanJsonResponse(text);
-      return JSON.parse(cleanedJson) as Invoice;
+      return this.parseJSONResponse(text);
     } catch (error: any) {
       throw new Error(`Claude Extraction Error: ${error.message}`);
     }

@@ -1,6 +1,6 @@
 import React from 'react';
 
-type Provider = 'gemini' | 'claude';
+type Provider = 'gemini' | 'claude' | 'openai';
 
 interface Props {
   selectedProvider: string;
@@ -28,22 +28,27 @@ const ProviderSelector: React.FC<Props> = ({ selectedProvider, onSelect }) => {
           <span className="icon">🔮</span>
           Claude
         </button>
+        <button 
+          className={`toggle-btn ${selectedProvider === 'openai' ? 'active' : ''}`}
+          onClick={() => onSelect('openai')}
+        >
+          <span className="icon">🤖</span>
+          OpenAI
+        </button>
       </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
         .provider-selector {
           margin-bottom: 2rem;
           padding: 1.5rem;
-          background: rgba(255, 255, 255, 0.7);
+          background: rgba(255, 255, 255, 0.4);
           backdrop-filter: blur(10px);
+          border-radius: 16px;
         }
         .toggle-group {
           display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 1rem;
-          background: #f1f5f9;
-          padding: 0.5rem;
-          border-radius: 12px;
+          grid-template-columns: 1fr 1fr 1fr;
+          gap: 0.75rem;
         }
         .toggle-btn {
           display: flex;
@@ -51,21 +56,21 @@ const ProviderSelector: React.FC<Props> = ({ selectedProvider, onSelect }) => {
           justify-content: center;
           gap: 0.5rem;
           padding: 0.75rem 1rem;
-          border: none;
-          background: transparent;
+          border: 1px solid #e2e8f0;
+          background: white;
           border-radius: 8px;
           cursor: pointer;
           font-weight: 600;
           color: #64748b;
-          transition: all 0.2s ease;
+          transition: background 0.2s;
         }
         .toggle-btn:hover {
-          color: #1e293b;
+          background: #f1f5f9;
         }
         .toggle-btn.active {
-          background: white;
-          color: var(--primary);
-          box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+          background: #2563eb;
+          color: white;
+          border-color: #2563eb;
         }
         .toggle-btn .icon {
           font-size: 1.1rem;

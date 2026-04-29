@@ -48,8 +48,7 @@ export class GeminiProvider extends BaseAIProvider {
 
         const response = await result.response;
         const text = response.text();
-        const cleanedJson = this.cleanJsonResponse(text);
-        return JSON.parse(cleanedJson) as Invoice;
+        return this.parseJSONResponse(text);
       } catch (error: any) {
         const is503 = error.message?.includes('503') || error.message?.includes('Service Unavailable');
         
