@@ -58,3 +58,30 @@ export async function extractInvoiceData(
   const validatedData = InvoiceZodSchema.parse(rawData);
   return validatedData as Invoice;
 }
+
+export async function extractInvoiceDataFromAll(
+  buffer: Buffer,
+  mimeType: string,
+  fileType: string
+): Promise<Record<string, { data: Invoice | null; error: string | null }>> {
+  const fileContent = await processFile(buffer, mimeType);
+  const providers = ['gemini', 'claude', 'openai'];
+  
+  const results: Record<string, { data: Invoice | null; error: string | null }> = {};
+  
+  await Promise.all(
+    providers.map(async (p) => {
+      try {
+        const provider = AIProviderFactory.getProvider(p);
+        const rawData = await provider.extractInvoice(fileContent.base64, fileContent.mimeType, fileType);
+        const validatedData = InvoiceZodSchema.parse(rawData);
+        results[p] = { data: validatedData as Invoice, error: null };
+      } catch (error: any) {
+        console.error(`Error extracting with ${p}:`, error.message);
+        results[p] = { data: null, error: error.message };
+      }
+    })
+  );
+  
+  return results;
+}

@@ -20,8 +20,7 @@ export const uploadInvoice = async (file: File, fileType: string, provider: stri
     console.error('API Error:', error);
     return {
       success: false,
-      data: {} as any,
-      provider: 'none',
+      provider: provider,
       error: error.response?.data?.error || 'Failed to connect to server',
     };
   }

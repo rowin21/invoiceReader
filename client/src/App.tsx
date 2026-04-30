@@ -4,6 +4,7 @@ import FileUploader from './components/FileUploader';
 import ProviderSelector from './components/ProviderSelector';
 import StatusBadge, { Status } from './components/StatusBadge';
 import JsonViewer from './components/JsonViewer';
+import MultiResultViewer from './components/MultiResultViewer';
 import { uploadInvoice } from './services/api';
 import { Invoice } from './types/invoice';
 import './index.css';
@@ -13,9 +14,11 @@ function App() {
   const [selectedProvider, setSelectedProvider] = useState<string>('gemini');
   const [file, setFile] = useState<File | null>(null);
   const [data, setData] = useState<Invoice | null>(null);
+  const [multiResults, setMultiResults] = useState<Record<string, { data: Invoice | null; error: string | null; duration?: number }> | null>(null);
   const [providerUsed, setProviderUsed] = useState<string>('');
   const [status, setStatus] = useState<Status>('idle');
   const [error, setError] = useState<string>('');
+  const [duration, setDuration] = useState<number | null>(null);
 
   const handleExtract = async () => {
     if (!file) return;
@@ -23,11 +26,57 @@ function App() {
     setStatus('processing');
     setError('');
     setData(null);
+    setMultiResults(null);
+    setDuration(null);
+
+    const startTime = Date.now();
+
+    if (selectedProvider === 'all') {
+      const providers = ['gemini', 'claude', 'openai'];
+      const results: Record<string, { data: Invoice | null; error: string | null; duration?: number }> = {
+        gemini: { data: null, error: null },
+        claude: { data: null, error: null },
+        openai: { data: null, error: null },
+      };
+      setMultiResults({ ...results });
+
+      await Promise.all(
+        providers.map(async (p) => {
+          const pStartTime = Date.now();
+          try {
+            const result = await uploadInvoice(file, fileType, p);
+            const pDuration = (Date.now() - pStartTime) / 1000;
+            
+            const resultEntry = result.success && result.data 
+              ? { data: result.data, error: null, duration: pDuration }
+              : { data: null, error: result.error || 'Failed', duration: pDuration };
+
+            setMultiResults(prev => ({
+              ...prev,
+              [p]: resultEntry
+            }));
+          } catch (err: any) {
+            const pDuration = (Date.now() - pStartTime) / 1000;
+            setMultiResults(prev => ({
+              ...prev,
+              [p]: { data: null, error: err.message, duration: pDuration }
+            }));
+          }
+        })
+      );
+      
+      setProviderUsed('all');
+      setStatus('success');
+      setDuration((Date.now() - startTime) / 1000);
+      return;
+    }
 
     try {
       const result = await uploadInvoice(file, fileType, selectedProvider);
+      const endTime = Date.now();
+      setDuration((endTime - startTime) / 1000);
       
-      if (result.success) {
+      if (result.success && result.data) {
         setData(result.data);
         setProviderUsed(result.provider);
         setStatus('success');
@@ -51,7 +100,13 @@ function App() {
       <main>
         <ProviderSelector 
           selectedProvider={selectedProvider}
-          onSelect={setSelectedProvider}
+          onSelect={(provider) => {
+            setSelectedProvider(provider);
+            setData(null);
+            setMultiResults(null);
+            setStatus('idle');
+            setDuration(null);
+          }}
         />
 
         <FileTypeSelector 
@@ -60,14 +115,22 @@ function App() {
             setFileType(type);
             setFile(null);
             setData(null);
+            setMultiResults(null);
             setStatus('idle');
+            setDuration(null);
           }} 
         />
 
         <FileUploader 
           fileType={fileType}
           selectedFile={file}
-          onFileSelect={setFile}
+          onFileSelect={(f) => {
+            setFile(f);
+            setData(null);
+            setMultiResults(null);
+            setStatus('idle');
+            setDuration(null);
+          }}
           onExtract={handleExtract}
           isLoading={status === 'processing'}
         />
@@ -83,11 +146,16 @@ function App() {
           </div>
         )}
 
-        {data && (
-          <JsonViewer 
-            data={data} 
-            provider={providerUsed} 
-          />
+        {selectedProvider === 'all' ? (
+          multiResults && <MultiResultViewer results={multiResults} />
+        ) : (
+          data && (
+            <JsonViewer 
+              data={data} 
+              provider={providerUsed} 
+              duration={duration || undefined}
+            />
+          )
         )}
       </main>
 

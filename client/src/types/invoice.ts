@@ -40,7 +40,8 @@ export interface Invoice {
 
 export interface ApiResponse {
   success: boolean;
-  data: Invoice;
+  data?: Invoice;
+  results?: Record<string, { data: Invoice | null; error: string | null }>;
   provider: string;
   error?: string;
 }

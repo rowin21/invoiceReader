@@ -5,10 +5,15 @@ import { Invoice } from '@shared/invoiceSchema';
 interface Props {
   data: Invoice;
   provider: string;
+  duration?: number;
 }
 
-const JsonViewer: React.FC<Props> = ({ data, provider }) => {
+const JsonViewer: React.FC<Props> = ({ data, provider, duration }) => {
   const [view, setView] = useState<'formatted' | 'raw'>('formatted');
+
+  if (!data) {
+    return <div className="card">No data available to display.</div>;
+  }
 
   const formatCurrency = (amount: number | null) => {
     if (amount === null || amount === undefined) return 'N/A';
@@ -57,6 +62,9 @@ const JsonViewer: React.FC<Props> = ({ data, provider }) => {
 
       <div className="provider-info">
         Extracted by: <span className="provider-name">{provider}</span>
+        {duration && (
+          <span className="duration-info"> in {duration.toFixed(2)}s</span>
+        )}
       </div>
 
       <div className="viewer-content">

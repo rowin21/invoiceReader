@@ -1,6 +1,6 @@
 import React from 'react';
 
-type Provider = 'gemini' | 'claude' | 'openai';
+type Provider = 'gemini' | 'claude' | 'openai' | 'all';
 
 interface Props {
   selectedProvider: string;
@@ -35,6 +35,13 @@ const ProviderSelector: React.FC<Props> = ({ selectedProvider, onSelect }) => {
           <span className="icon">🤖</span>
           OpenAI
         </button>
+        <button 
+          className={`toggle-btn ${selectedProvider === 'all' ? 'active' : ''}`}
+          onClick={() => onSelect('all')}
+        >
+          <span className="icon">🚀</span>
+          All
+        </button>
       </div>
 
       <style dangerouslySetInnerHTML={{ __html: `
@@ -47,7 +54,7 @@ const ProviderSelector: React.FC<Props> = ({ selectedProvider, onSelect }) => {
         }
         .toggle-group {
           display: grid;
-          grid-template-columns: 1fr 1fr 1fr;
+          grid-template-columns: repeat(4, 1fr);
           gap: 0.75rem;
         }
         .toggle-btn {
